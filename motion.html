@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星夜契约 · 演武场</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f4e8dc;background:radial-gradient(ellipse at 47% 16%,#33304a,transparent 70%),#0a0c18;font:14px system-ui,sans-serif;min-height:100svh;display:grid;align-content:center}
+main{margin:auto;width:min(95vw,1460px,max(810px,calc((100svh - 264px)*2.222)));padding:12px 0 20px}
+header,footer,nav,.group,.line,#tools{display:flex;align-items:center}header,footer,nav{justify-content:space-between;gap:10px}header{margin:0 0 13px}h1{font:600 24px 'Songti SC',serif;letter-spacing:4px;margin:0}h1 small{font-size:14px;color:#daba80;letter-spacing:3px;margin-right:14px;border-right:1px solid #63566a;padding-right:14px}
+button,select,a{appearance:none;font:inherit;color:#c4c1d6;border:1px solid #ffffff23;background:#ffffff06;padding:9px 15px;border-radius:4px;cursor:pointer;text-decoration:none;white-space:nowrap;transition:.15s}
+select{padding-right:10px}button:hover,select:hover,a:hover{background:#ffffff1a;color:#fff;border-color:#f6d7aa88}
+a{color:#261728;background:linear-gradient(105deg,#ffe7b4,#daa678);font-weight:700}a:hover{background:#ffe4b2;color:#321d13}
+.group{gap:6px;flex-wrap:wrap}nav{margin-top:14px;flex-wrap:wrap}button.on{border-color:#f2c98ba6;color:#ffdfab;background:linear-gradient(20deg,#e9ad671c,#e7a9600b)}.line{gap:14px;border-bottom:1px solid #b8b2da35;padding:12px 0;justify-content:space-between}
+#stage{position:relative;aspect-ratio:20/9;border:1px solid #dfbc846b;box-shadow:0 16px 54px #0b06177a;overflow:hidden;border-radius:5px;isolation:isolate}canvas{outline:0;display:block;image-rendering:pixelated;width:100%!important;height:100%!important;aspect-ratio:20/9}
+#splash{position:absolute;inset:0;display:grid;place-content:center;background:#121421;color:#e2c192;text-align:center}#splash.off{display:none}progress{width:190px;accent-color:#ffdba8}
+input{min-width:48px;flex:1;accent-color:#edbc83;cursor:pointer}output{font:12px ui-monospace,monospace;color:#bdb7cf}#play{min-width:76px;color:#ffe2af}#tools{gap:7px}footer{margin-top:13px}button,select{min-height:36px}option{background:#151529}section>div.group{gap:4px}
+@media(max-width:915px){main{width:97vw}button,select,a{padding:7px 9px;font-size:13px}nav,footer{flex-wrap:wrap}.line{gap:5px}h1{font-size:19px}h1 small{font-size:12px}.line button{min-width:28px}output{font-size:10px}.group{gap:3px}body{align-content:start}}
+@media(max-width:590px){h1 small{display:none}#tools{gap:3px}button,select,a{padding:5px 7px;font-size:12px}.line{flex-wrap:wrap}input{order:-1;flex-basis:96%}}
+[hidden]{display:none!important}#foe{color:#ffe2af}#cast{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#look{min-height:38px}
+@media(max-width:1090px){nav,footer{gap:6px}nav button,footer button{padding-inline:9px}}
+#cast{gap:5px}nav{gap:6px}nav button,nav select{padding:8px 10px}
+button:disabled{opacity:.38;cursor:default}#pair,#shift,#awaken{color:#ffe2af}
+#crew{padding:8px}#cue{font-size:12px;letter-spacing:1px;color:#cfbbdf}
+@media(max-width:1220px){nav button,nav select{font-size:13px;padding:8px 7px}#cast .group,#pose{gap:3px}}
+@media(max-width:970px){#cue{display:none}nav{margin-top:6px}footer{margin-top:6px}nav button,nav select{padding:6px}}
+#worlds{color:#ffdeab}#stageName{color:#eee0ce}
+#atlas{color:#fff1d7;background:#121323;border:1px solid #846748;border-radius:8px;padding:0;width:min(1140px,94vw);max-height:91dvh;box-shadow:0 26px 88px #080616b3}
+#atlas::backdrop{background:#070612bd;backdrop-filter:blur(5px)}
+#atlas header{position:sticky;top:0;z-index:1;background:#161627fa;padding:13px 18px;border-bottom:1px solid #dfb68155}
+#atlas h2{font:600 20px 'Songti SC',serif;letter-spacing:3px;margin:0}
+#tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:0 15px 16px}
+#tiles button{aspect-ratio:20/9;padding:0;position:relative;overflow:hidden;border:1px solid #ceb3b84d;background-image:url(realms.jpg);background-size:400% 600%;color:#fff}
+#tiles button:hover,#tiles button[aria-current=true]{border-color:#ffcd72;box-shadow:0 0 0 1px #fadc95}
+#tiles span{position:absolute;inset:auto 0 0;padding:22px 11px 9px;text-align:left;letter-spacing:2px;background:linear-gradient(transparent,#080818eb);font-weight:600;text-shadow:1px 1px 3px #000}
+#tiles b{font:12px ui-monospace,monospace;color:#ffdca6;margin-right:8px}
+#showcase{color:#f7dca2}#showcase.on{background:#64406b69}
+@media(max-width:1140px){footer{flex-wrap:wrap}#tools{flex-wrap:wrap;justify-content:end}header h1{flex-shrink:0}#cue{display:none}}
+@media(max-width:750px){#tiles{grid-template-columns:repeat(2,1fr);gap:7px;padding:0 9px 12px}#tiles span{font-size:12px;letter-spacing:1px;padding:16px 4px 4px}#tools{gap:3px}#tools a{padding:7px}#atlas h2{font-size:16px}}
+@media(max-width:520px){main>header{flex-wrap:wrap;margin-bottom:7px;gap:6px}main>header h1{font-size:17px}#look button{padding-inline:6px}}
+#study{color:#ffe0a0;max-width:175px;background-color:#1c1932}
+#marks{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#c3bfd4;font-size:12px}
+#marks button{min-height:30px;padding:5px 10px;font-size:13px}
+#marks b{color:#ffd58e;letter-spacing:1px}
+#marks span{margin-right:auto}#peak{color:#97ebe1}
+#marks:not([hidden]){padding:9px 0;border-bottom:1px solid #b8b2da35}
+@media(max-width:1220px){#tools button,#tools select,#tools a{padding-inline:8px}}
+@media(max-width:790px){main>header{flex-wrap:wrap;gap:7px}#tools{justify-content:start}#marks{gap:4px}#marks span{flex:1;min-width:160px}#study{max-width:146px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1><small>✧ 星夜契约</small>演武场</h1><div id="tools"><select id="study" aria-label="逐招查看 PixelFX" disabled><option value="">✦ 特效选集 · 18 招 ▾</option></select><button id="worlds" aria-haspopup="dialog">▦ 二十四境</button><select id="stageName" aria-label="战场"></select><span id="cue"></span><a id="fight" href="index.html?screen=battle">进入实战　→</a></div></header>
+<div id="stage"><canvas width="1600" height="720" id="battle" tabindex="0" aria-label="Godot 骨骼动作预览"></canvas><aside id="splash"><p>正在载入演武场…</p><progress></progress></aside></div>
+<div class="line"><button id="play">Ⅱ　暂停</button><button id="prev" aria-label="上一帧">◂</button><button id="next" aria-label="下一帧">▸</button><input id="timeline" aria-label="动作进度" type="range" min="0" max="144" value="0"><output id="frame">000 / 144</output><select id="speed" aria-label="播放速度"><option value="1">1×</option><option value=".5" selected>0.5×</option><option value=".25">0.25×</option></select></div>
+<section hidden id="marks"><b id="fxName"></b><span id="focus"></span><button id="other" hidden></button><button id="peak">◇ 定格关键帧</button><button id="repeat">重播本招</button><button id="cycle">连续看 18 招</button></section>
+<nav><div id="cast"><button id="crew">⇄ 二队</button><div class="group" id="hero"><button class="on">全员</button><button>绯雪 · 枪</button><button>紫弦 · 弓</button><button>璃歌 · 杖</button></div><select id="foe" aria-label="敌方演武"><option value="-1">敌方演武 ▾</option><option>敌方 · 三人</option><option>烬甲魔卫</option><option>虚空魔眼</option><option>薇尔</option><option>莉莉丝</option><option>雪乃</option><option>卡琳娜</option><option>米迦勒</option><option>瑟琳娜</option></select></div><div id="reaction" class="group" hidden><button class="on">攻击</button><button>受击</button><button>击飞</button><button>阵亡</button><button>待机</button><button>技能</button><button id="awaken">换装连技</button></div><div class="group" id="pose"><button class="on">连击</button><button>战技</button><button>奥义</button><button>跑动</button><button>受击</button><button>待机</button><button id="pair">对练</button><button id="shift">换装连技</button><button>阵亡</button><button>格挡</button></div></nav>
+<footer><div class="group" id="look"><button class="on">初始礼装</button><button>第二套</button><button>第三套</button><button>第四套</button></div><div class="group"><button id="showcase" aria-pressed="false" disabled>✧ 十二套巡演</button><button id="reel" aria-pressed="false" disabled>✦ 特效轮播 · 18 招</button><button id="collide" aria-pressed="false">显示碰撞</button><button id="flip">⇄　转身</button><button id="skeleton" aria-pressed="false">◇　显示骨骼</button></div></footer>
+</main>
+<dialog id="atlas" aria-labelledby="atlasTitle">
+<header><h2 id="atlasTitle">二十四境 · 选择战场</h2><button id="back">返回演武场　×</button></header>
+<div id="tiles"></div>
+</dialog>
+<script>
+const el=id=>document.getElementById(id);
+let running=true, cursor=0;
+const send=(k,v=0)=>window.motionCommand?.(k,v);
+// Advance on Godot's timeline, including its pause and speed controls.
+const scenes=[['sakura','樱湖夕照'],['aqua','苍瀑神殿'],['eclipse','日蚀王庭'],['haven','云海空港'],['classic','旧城回廊'],
+["torii", "朱门残雪"],
+["bamboo", "竹雨千灯"],
+["lantern", "百灯宵市"],
+["crane", "鹤鸣金阁"],
+["snow", "银岭驿桥"],
+["glacier", "极光冰峡"],
+["atoll", "珊瑚沉宫"],
+["torrents", "双瀑悬廊"],
+["harbor", "白帆灯港"],
+["cavern", "紫晶地脉"],
+["mill", "风车花丘"],
+["oracle", "云上神谕"],
+["oasis", "沙海王陵"],
+["fleet", "浮空舰队"],
+["garden", "翡翠空庭"],
+["clock", "零点钟楼"],
+["glass", "绯窗礼拜堂"],
+["grave", "寒鸦墓园"],
+["rose", "蔷薇月堡"],
+["orrery", "星轨天文台"],
+["forge", "锁链熔炉"],
+["abyss", "逆流深渊"],
+["colossus", "遗落王冠"],
+["throne", "终焉赤座"]];
+const costumes=[['星岚枪姬','绯夜花魁','绯狱魅魔','纯白花嫁'],['月影射手','魅夜舞娘','缚夜女王','兔女荷官'],['潮汐神官','沧海妖姬','破戒圣女','私汤围裙']];
+const groupTitles=['旧境','樱宵','圣泉','晨曦','星夜','日蚀'];
+let group;
+scenes.forEach(([key,title],i)=>{
+ if(i%5===0){group=document.createElement('optgroup');group.label=groupTitles[i/5];el('stageName').append(group)}
+ group.append(new Option(title+' ▾',key));
+ if(i<5)return;
+ const j=i-5, tile=document.createElement('button');
+ tile.style.backgroundPosition=(j%4)*100/3+'% '+Math.floor(j/4)*20+'%';
+ tile.innerHTML='<span><b>'+String(j+1).padStart(2,'0')+'</b>'+title+'</span>';
+ tile.onclick=()=>{playShot(-1);chooseStage(i);el('atlas').close()};
+ el('tiles').append(tile)
+});
+function chooseStage(i,notify=true){
+ el('stageName').selectedIndex=i;
+ el('fight').href='index.html?screen=battle&stage='+scenes[i][0];
+ if(notify)send('stage',i)
+}
+let resumeAfterAtlas=false;
+el('worlds').onclick=()=>{
+ resumeAfterAtlas=running;
+ if(running)playing(false);
+ const active=el('stageName').selectedIndex-5;
+ Array.from(el('tiles').children).forEach((tile,i)=>tile.setAttribute('aria-current',String(i===active)));
+ el('atlas').showModal()
+};
+el('back').onclick=()=>el('atlas').close();
+el('atlas').onclose=()=>{if(resumeAfterAtlas)playing(true)};
+function outfitNames(){
+ const names=(!second&&lastHero>0)?costumes[lastHero-1]:['初始礼装','第二套','第三套','第四套'];
+ Array.from(el('look').children).forEach((button,i)=>button.textContent=names[i])
+}
+const tour=[4,5,2,3,20,21,0,11,17,19,13,18,16,23,15,12,14,1,8,7,9,22,10,6];
+// Source id, title, hero slot (-2/-3: sentry/eye), action, outfit,
+// stage, first/key/last frame on the 60 Hz clock and the detail to watch.
+const studies=[
+ ["spear-sweep","低身横扫",0,0,1,5,44,65,83,"绯雪 · 第二枪扫过膝下"],
+ ["thrust","贯星突刺",0,0,0,24,8,27,43,"绯雪 · 枪尖沿枪杆方向贯出"],
+ ["dash-strike","疾步突袭",0,6,0,6,0,21,43,"绯雪 · 残影收住后，枪锋切入"],
+ ["arrow-shot","满弓离弦",1,6,0,23,5,30,45,"紫弦 · 弓弦回弹，箭抵达时迸出火花"],
+ ["arrow","穿风箭羽",1,0,2,21,12,38,55,"紫弦 · 观察飞行中的箭羽和风线"],
+ ["star-fall","月落星雨",1,2,2,24,22,61,103,"紫弦 · 六次放箭，星光落向目标"],
+ ["spell-charge","潮汐聚能",2,1,0,26,10,43,88,"璃歌 · 光点向杖尖汇聚"],
+ ["water-orb","悬浮水珠",2,6,0,17,9,33,47,"璃歌 · 水珠从杖尖飞向对手"],
+ ["geyser","涌泉击飞",2,2,1,12,20,49,91,"璃歌 · 留意目标脚下的水柱"],
+ ["hit-spark","普通命中",0,6,1,7,33,51,68,"对练 · 第二枪接触时的白色短闪"],
+ ["crit-hit","暴击碎星",1,6,1,15,65,103,130,"对练 · 最后一箭击中魔眼"],
+ ["heavy-landing","重落地",-2,2,0,25,42,100,118,"魔卫 · 脚跟落地时扬起两圈尘土"],
+ ["heavy-cleave","破甲重劈",-2,5,0,28,9,55,89,"魔卫 · 刀锋砸向地面的裂纹"],
+ ["void-orb","虚空凝核",-3,5,0,26,10,42,68,"魔眼 · 暗核在瞳孔前压缩后射出"],
+ ["disintegrate","像素消散",-2,3,0,22,39,84,113,"敌方 · 倒地后从轮廓边缘逐层消散"],
+ ["magic-circle-cast","符环升起",1,7,1,20,6,30,116,"紫弦 · 符环亮起时换装，随后接战技"],
+ ["heal-aoe","治愈涟漪",2,1,0,16,38,80,111,"璃歌 · 治愈光环从脚边扩散"],
+ ["parry","交锋格挡",0,9,3,9,33,54,82,"防御演示 · 实战中完全吸收伤害时触发"]
+];
+const allyKO=["ally-ko","像素消散",-1,8,0,6,28,74,104,"我方 · 三位角色屈膝后化为光点"];
+const dissolve=studies.find(r=>r[0]==='disintegrate');
+// Death has two adjacent cuts but one catalogue entry.
+const fxTour=studies.flatMap(r=>r===dissolve?[r,allyKO]:[r]);
+let activeFx=null, cycle=false;
+function reelState(on){
+ el('reel').classList.toggle('on',on);
+ el('reel').setAttribute('aria-pressed',on);
+ el('reel').textContent=on?'■ 停止轮播':'✦ 特效轮播 · 18 招'
+}
+for(const [id,name] of studies)el('study').append(new Option(name+' ▾',id));
+function clearStudy(){
+ activeFx=null;cycle=false;el('study').value='';el('marks').hidden=true;reelState(false)
+}
+function study(row,auto=false){
+ playShot(-1);
+ activeFx=row;cycle=auto;reelState(auto);
+ const [,title,hero,pose,outfit,stage,start,peak,,hint]=row;
+ const index=studies.indexOf(row===allyKO?dissolve:row);
+ el('study').value=studies[index][0];el('marks').hidden=false;
+ el('fxName').textContent=String(index+1).padStart(2,'0')+' / 18  ·  '+title;
+ el('focus').textContent=hint;
+ el('other').hidden=row!==dissolve&&row!==allyKO;
+ el('other').textContent=row===allyKO?'看敌方阵亡':'看我方阵亡';
+ el('cycle').textContent=auto?'仅循环本招':'连续看 18 招';
+ el('peak').textContent='◇ 定格第 '+peak+' 帧';
+ el('cycle').classList.toggle('on',auto);
+ const foe=hero<-1;
+ second=false;lastHero=foe?0:hero+1;
+ el('crew').textContent='⇄ 二队';
+ teams[0].forEach((name,i)=>el('hero').children[i+1].textContent=name);
+ el('foe').selectedIndex=foe?-hero:0;enemyUI(foe);outfitNames();
+ for(const [group,n] of [['look',outfit],[foe?'reaction':'pose',pose]])
+    Array.from(el(group).children).forEach((b,i)=>b.classList.toggle('on',i===n));
+ chooseStage(stage,false);
+ window.motionCommand('study',hero,pose,outfit,stage,start);
+ playing(true)
+}
+el('study').onchange=e=>{
+ const row=studies.find(r=>r[0]===e.target.value);
+ if(row)study(row);else clearStudy()
+};
+el('peak').onclick=()=>seek(activeFx[7]);
+el('other').onclick=()=>study(activeFx===allyKO?dissolve:allyKO);
+el('repeat').onclick=()=>study(activeFx);
+el('cycle').onclick=()=>study(activeFx,!cycle);
+let tourMode=false;
+const shots=[[1,6,0],[2,6,0],[2,2,1],[3,7,1],[3,6,1],[3,1,2],[3,1,0],[-1,5],[-2,5]];
+let reel=-1;
+function playShot(index){
+ if(activeFx)clearStudy();
+ reel=index;
+ for(const id of ['showcase','reel']){
+   const active=index>=0&&(id==='showcase')===tourMode;
+   el(id).classList.toggle('on',active);
+   el(id).setAttribute('aria-pressed',active)
+ }
+ el('showcase').textContent=tourMode&&index>=0?'■ 巡演 '+String(index+1).padStart(2,'0')+' / 24':'✧ 十二套巡演';
+ if(index<0)return;
+ if(tourMode){
+   const stage=5+tour[index], look=Math.floor(index/2)%4, pose=index%2?2:7;
+   second=false;lastHero=1+Math.floor(index/8);
+   el('crew').textContent='⇄ 二队';
+   teams[0].forEach((name,i)=>el('hero').children[i+1].textContent=name);
+   el('foe').selectedIndex=0;enemyUI(false);outfitNames();
+   for(const [group,n] of [['look',look],['pose',pose]])
+      Array.from(el(group).children).forEach((b,i)=>b.classList.toggle('on',i===n));
+   chooseStage(stage,false);
+   send('shot',stage*24+index);
+   playing(true);
+   return
+ }
+ if(second)el('crew').click();
+ const [hero,pose,look]=shots[index];
+ if(hero<0){
+   el('foe').selectedIndex=1-hero;
+   el('foe').onchange({target:el('foe')});
+   el('reaction').children[pose].click();
+ }else{
+   el('hero').children[hero].click();
+   el('pose').children[pose].click();
+   el('look').children[look].click();
+ }
+}
+function toggleTour(tour){
+ const stop=reel>=0&&tour===tourMode;
+ tourMode=tour;
+ playShot(stop?-1:0)
+}
+el('reel').onclick=()=>{
+ if(cycle||(reel>=0&&!tourMode))playShot(-1);
+ else study(activeFx||studies[0],true)
+};
+el('showcase').onclick=()=>toggleTour(true);
+for(const k of ['cast','pose','reaction','look','foe','timeline','prev','next']){
+ const stop=e=>{
+   if(!e.isTrusted)return;
+   if(reel>=0)playShot(-1);
+   if(activeFx&&!['timeline','prev','next'].includes(k))clearStudy()
+ };
+ el(k).addEventListener('click',stop,true);
+ el(k).addEventListener('input',stop,true);
+}
+window.motionProgress=n=>{
+ if(activeFx&&running&&n>=activeFx[8]&&cursor<activeFx[8]){
+   const row=activeFx;
+   requestAnimationFrame(()=>{
+     if(activeFx!==row||!running)return;
+     if(cycle)study(fxTour[(fxTour.indexOf(row)+1)%fxTour.length],true);
+     else {send('seek',row[6]);playing(true)}
+   })
+ }
+ if(reel>=0&&running&&cursor>130&&n<12){
+   const previous=reel, wasTour=tourMode;
+   requestAnimationFrame(()=>{if(reel===previous&&running&&wasTour===tourMode)playShot((reel+1)%(tourMode?tour.length:shots.length))});
+ }
+ cursor=n;el('timeline').value=n;el('frame').textContent=String(n).padStart(3,'0')+' / 144'};
+const playing=on=>{running=on;el('play').textContent=on?'Ⅱ　暂停':'▶　播放';send('play',+on)};
+const seek=n=>{playing(false);send('seek',Math.max(0,Math.min(144,n)))};
+el('play').onclick=()=>playing(!running);
+el('timeline').oninput=e=>seek(+e.target.value);
+el('prev').onclick=()=>seek(cursor-1);
+el('next').onclick=()=>seek(cursor+1);
+el('speed').onchange=e=>send('speed',+e.target.value);
+el('stageName').onchange=e=>{playShot(-1);chooseStage(e.target.selectedIndex)};
+el('flip').onclick=()=>send('flip');
+let lastHero=0, second=false;
+const teams=[['绯雪 · 枪','紫弦 · 弓','璃歌 · 杖'],['焰姬 · 剑','薇薇安 · 刺剑','莉莉丝 · 魔法']];
+el('crew').onclick=()=>{
+ if(el('pair').classList.contains('on'))el('pose').children[1].click();
+ second=!second;lastHero=0;outfitNames();
+ el('crew').textContent=second?'⇄ 一队':'⇄ 二队';
+ teams[+second].forEach((v,i)=>el('hero').children[i+1].textContent=v);
+ el('foe').selectedIndex=0;enemyUI(false);send('team',+second);playing(true);
+};
+window.motionCue=msg=>{el('cue').textContent=msg};
+function enemyUI(on) {
+ el('pose').hidden=el('look').hidden=el('collide').hidden=on;
+ el('reaction').hidden=!on;el('pair').hidden=el('collide').hidden=on||second;
+ Array.from(el('hero').children).forEach((b,i)=>b.classList.toggle('on',!on&&i===lastHero))
+}
+el('foe').onchange=e=>{
+ let index=e.target.selectedIndex-1;
+ enemyUI(index>=0);
+ send('foe',index);playing(true);
+};
+el('collide').onclick=e=>{const on=e.target.classList.toggle('on');e.target.setAttribute('aria-pressed',on);send('collide',+on)};
+el('skeleton').onclick=e=>{const on=e.target.classList.toggle('on');e.target.setAttribute('aria-pressed',on);send('rig',+on)};
+for(const k of ['hero','pose','look','reaction'])Array.from(el(k).children).forEach((b,i)=>b.onclick=()=>{
+ if(k==='pose'&&i===6&&!lastHero)el('hero').children[1].click();
+ if(k==='hero'&&!i&&el('pair').classList.contains('on'))el('pose').children[0].click();
+ if(k==='hero'){lastHero=i;outfitNames();el('foe').selectedIndex=0;enemyUI(false)}
+ el(k).querySelector('.on')?.classList.remove('on');b.classList.add('on');send(k,k==='hero'?i-1:i);if(k==='pose'||k==='reaction'||(k==='look'&&el('shift').classList.contains('on')))playing(true)
+});
+window.addEventListener('keydown',e=>{
+ if(el('atlas').open)return;
+ if(['SELECT','INPUT'].includes(e.target.tagName))return;
+ if(e.target.tagName==='BUTTON'&&e.code==='Space')return;
+ if(e.code==='Space'){e.preventDefault();playing(!running)}
+ if(e.key==='ArrowLeft')seek(cursor-1);if(e.key==='ArrowRight')seek(cursor+1);
+});
+window.motionScene=true;
+window.addEventListener('duel-ready',()=>{
+ const view=new URLSearchParams(location.search).get('view');
+ el('study').disabled=el('showcase').disabled=el('reel').disabled=false;
+ const stageKey=new URLSearchParams(location.search).get('stage');
+ const requested=scenes.findIndex(([key])=>key===stageKey);
+ if(requested>=0)chooseStage(requested,false);
+ if(view==='effects'||view==='pixelfx'){
+   const fx=new URLSearchParams(location.search).get('fx');
+   const row=fxTour.find(r=>r[0]===fx);
+   study(row||studies[0],!row)
+ }else if(view==='realms'){
+   el('speed').value='1';send('speed',1);toggleTour(true)
+ }else if(view==='gallery'){
+   el('pose').children[5].click();el('worlds').click()
+ }else if(view==='classic-reel'){
+   el('speed').value='1';send('speed',1);playShot(0);
+ }else if(view==='staff'){
+   el('hero').children[3].click();
+   el('look').children[3].click();
+   el('pose').children[1].click();
+ }else if(view==='run'){
+   el('pose').children[3].click();
+   el('speed').value='1';send('speed',1);
+ }else if(view==='techniques'){
+   el('shift').click();el('look').children[1].click();
+ }
+},{once:true});
+</script>
+<script src="web/duel.js"></script><script src="boot.js"></script>
+</body></html>
