@@ -64,17 +64,16 @@ async function run(){
  const engine=new Engine({canvas,executable:'web/duel',canvasResizePolicy:window.motionScene?0:2,persistentPaths:disposable?[]:['/userfs'],focusCanvas:true,
   onExit:()=>failure('Godot 已退出'),
   onProgress:(loaded,total)=>{
-   const mb=(loaded/1048576).toFixed(1)
    if(total>0){
     if(progEl)progEl.value=loaded/total
     const pct=Math.min(100,Math.round(loaded*100/total))
-    if(tipEl)tipEl.textContent=`正在载入 16 名变装士、迷宫地图与像素特效资源… ${pct}% (${mb} / ${(total/1048576).toFixed(1)} MB)`
+    if(tipEl)tipEl.textContent=`加载中… ${pct}%`
    }else if(loaded>0&&tipEl){
-    tipEl.textContent=`正在载入 16 名变装士、迷宫地图与像素特效资源… 已下载 ${mb} MB`
+    tipEl.textContent='加载中…'
    }
   }
  })
- await Promise.all([engine.init('web/duel'),engine.preloadFile(window.media?.['duel.pck']||'web/duel.pck?v=7','duel.pck')])
+ await Promise.all([engine.init('web/duel'),engine.preloadFile(window.media?.['duel.pck']||'web/duel.pck?v=8','duel.pck')])
  await engine.start({args:['--main-pack','duel.pck']})
 }
 run().catch(failure)
