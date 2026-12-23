@@ -74,7 +74,7 @@ async function run(){
    }
   }
  })
- await Promise.all([engine.init('web/duel'),engine.preloadFile(window.media?.['duel.pck']||'web/duel.pck?v=4','duel.pck')])
+ await Promise.all([engine.init('web/duel'),engine.preloadFile(window.media?.['duel.pck']||'web/duel.pck?v=5','duel.pck')])
  await engine.start({args:['--main-pack','duel.pck']})
 }
 run().catch(failure)
