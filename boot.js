@@ -19,7 +19,7 @@ window.closeStoryVideo=function(){
 window.playStoryVideo=function(file,badge,title,line){
  if(!theater||!vidEl)return false
  const key='videos/'+file
- const src=(window.media&&window.media[key])?window.media[key]:key
+ const src=(window.media&&window.media[key])?window.media[key]:(key+'?v=15')
  vtBadge.textContent=badge||'★ 剧情视频节点'
  vtTitle.textContent=title||'春宵侍寝实录'
  vtLine.textContent=line||''
@@ -59,21 +59,17 @@ async function run(){
  // Store only the regular campaign in Godot's IndexedDB-backed user://.
  // Disposable roam previews must never write to an open campaign's filesystem.
  const disposable=window.motionScene||new URLSearchParams(location.search).get('screen')==='roam'
- const progEl=splash.querySelector('progress')
- const tipEl=splash.querySelector('p')
  const engine=new Engine({canvas,executable:'web/duel',canvasResizePolicy:window.motionScene?0:2,persistentPaths:disposable?[]:['/userfs'],focusCanvas:true,
   onExit:()=>failure('Godot 已退出'),
   onProgress:(loaded,total)=>{
    if(total>0){
-    if(progEl)progEl.value=loaded/total
-    const pct=Math.min(100,Math.round(loaded*100/total))
-    if(tipEl)tipEl.textContent=`加载中… ${pct}%`
-   }else if(loaded>0&&tipEl){
-    tipEl.textContent='加载中…'
+    splash.querySelector('progress').value=loaded/total
+    const pEl=splash.querySelector('p')
+    if(pEl)pEl.textContent=`加载中… ${Math.min(100,Math.round(loaded*100/total))}%`
    }
   }
  })
- await Promise.all([engine.init('web/duel'),engine.preloadFile(window.media?.['duel.pck']||'web/duel.pck?v=14','duel.pck')])
+ await Promise.all([engine.init('web/duel'),engine.preloadFile(window.media?.['duel.pck']||'web/duel.pck?v=15','duel.pck')])
  await engine.start({args:['--main-pack','duel.pck']})
 }
 run().catch(failure)
