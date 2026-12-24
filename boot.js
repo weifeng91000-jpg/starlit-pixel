@@ -19,7 +19,7 @@ window.closeStoryVideo=function(){
 window.playStoryVideo=function(file,badge,title,line){
  if(!theater||!vidEl)return false
  const key='videos/'+file
- const src=(window.media&&window.media[key])?window.media[key]:(key+'?v=15')
+ const src=(window.media&&window.media[key])?window.media[key]:(key+'?v=16')
  vtBadge.textContent=badge||'★ 剧情视频节点'
  vtTitle.textContent=title||'春宵侍寝实录'
  vtLine.textContent=line||''
@@ -69,7 +69,7 @@ async function run(){
    }
   }
  })
- await Promise.all([engine.init('web/duel'),engine.preloadFile(window.media?.['duel.pck']||'web/duel.pck?v=15','duel.pck')])
+ await Promise.all([engine.init('web/duel'),engine.preloadFile(window.media?.['duel.pck']||'web/duel.pck?v=16','duel.pck')])
  await engine.start({args:['--main-pack','duel.pck']})
 }
 run().catch(failure)
